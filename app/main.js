@@ -2245,6 +2245,36 @@ function openWelcomeWindow() {
 
 ipcMain.on('welcome:show', () => openWelcomeWindow());
 
+// ─── macOS screen-share plumbing ───────────────────────────────────────────
+// Electron's own `useSystemPicker` path (lib/browser/api/session.ts) shows
+// ScreenCaptureKit's picker by answering with a fake window source whose id
+// is `window:<kMacOsNativePickerId = -4>:<unique negative n>`. It never adds
+// audio, so we produce the same source ourselves and attach audio to it.
+// Re-check session.ts on Electron upgrades in case the magic id changes.
+let macPickerWindowId = -1;
+function nextMacSystemPickerSource() {
+  return { id: `window:-4:${macPickerWindowId--}`, name: '' };
+}
+
+function macSystemPickerAvailable() {
+  try {
+    return process._linkedBinding('electron_browser_desktop_capturer').isDisplayMediaSystemPickerAvailable();
+  } catch {
+    return parseInt(os.release(), 10) >= 24; // Darwin 24 = macOS 15
+  }
+}
+
+// System audio on macOS comes from a CoreAudio process tap, which needs
+// macOS 14.2 (Darwin 23.2) — Electron has no fallback below that, and a
+// failed audio device fails the whole getDisplayMedia() call. The
+// 'loopbackWithoutChrome' device (what Chrome uses for restrictOwnAudio)
+// excludes MeetLoaf's own output, so the call's audio isn't fed back to
+// the other participants as an echo.
+const MAC_SYSTEM_AUDIO = IS_MAC && (() => {
+  const [major, minor] = os.release().split('.').map((n) => parseInt(n, 10));
+  return major > 23 || (major === 23 && minor >= 2);
+})();
+
 // ─── Screen-share source picker (Windows / Linux) ──────────────────────────
 // macOS delegates this to ScreenCaptureKit's native picker. Everywhere else
 // getDisplayMedia() lands in our handler with no UI, so we show a small modal
@@ -2830,15 +2860,27 @@ if (!gotLock) {
 
     // Screen sharing: Meet calls getDisplayMedia(); without a registered
     // handler Electron returns no sources and Meet shows "Something went
-    // wrong". On macOS 14+ the `useSystemPicker: true` flag delegates
-    // source selection to ScreenCaptureKit's native picker. The function
-    // arg is the fallback for older macOS where we provide our own choice.
+    // wrong". On macOS 15+ source selection goes to ScreenCaptureKit's
+    // native picker; on older macOS we take the primary display.
+    //
+    // We don't pass Electron's `useSystemPicker: true` for that: its wrapper
+    // answers with `{ video }` only, so a shared screen never carried audio.
+    // Instead we hand back the same magic "native picker" source ourselves
+    // and add system audio alongside it.
     //
     // Windows and Linux on X11 have no system picker, so there the handler is
     // always what runs — and blindly taking sources[0] would share the primary
     // display without asking. Show our own picker instead.
-    session.defaultSession.setDisplayMediaRequestHandler(async (_req, callback) => {
+    session.defaultSession.setDisplayMediaRequestHandler(async (req, callback) => {
       try {
+        if (IS_MAC) {
+          const audio = req.audioRequested && MAC_SYSTEM_AUDIO ? { audio: 'loopbackWithoutChrome' } : {};
+          if (macSystemPickerAvailable()) {
+            return callback({ video: nextMacSystemPickerSource(), ...audio });
+          }
+          const screens = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
+          return callback(screens.length ? { video: screens[0], ...audio } : {});
+        }
         // On Wayland, sources are placeholders until capture starts, and
         // rendering thumbnails for them opens the xdg-desktop-portal dialog
         // just to grab a frame — then gives up after a few seconds and closes
@@ -2853,7 +2895,7 @@ if (!gotLock) {
         // On Wayland the portal dialog opens when capture starts, after this
         // callback, and is the only picker; WAYLAND_SHARE_INJECTION holds the
         // stream back from Meet until the user has chosen there.
-        if (IS_MAC || IS_WAYLAND) return callback({ video: sources[0] });
+        if (IS_WAYLAND) return callback({ video: sources[0] });
         const choice = await pickDisplaySource(sources);
         if (!choice) return callback({});
         const video = sources.find((s) => s.id === choice.id);
@@ -2864,7 +2906,7 @@ if (!gotLock) {
         console.error('display-media handler error:', err.message);
         callback({});
       }
-    }, { useSystemPicker: true });
+    });
 
     // Windows/Linux deliver the deep link as a launch argument rather than
     // via open-url, so capture it before createWindow() opens the window.
