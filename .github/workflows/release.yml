@@ -72,9 +72,9 @@ jobs:
         working-directory: app
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '20'
           cache: 'npm'
@@ -100,7 +100,7 @@ jobs:
       # Always artifacts, never a release. Publishing is the release job's
       # job alone, so the two platforms can't race to create the same release.
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.path }}
@@ -115,7 +115,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # The in-app update checker compares the release's tag against
       # app.getVersion(). Tagging v0.1.8 while package.json still says 0.1.7
@@ -133,7 +133,7 @@ jobs:
           echo "Tag and package.json agree on $PKG"
 
       - name: Collect every platform's artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           path: dist
           merge-multiple: true
