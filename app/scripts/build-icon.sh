@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Rasterize icon.svg into a macOS .icns bundle.
+# Rasterize icon-mac.svg into a macOS .icns bundle. It's icon.svg's artwork
+# on a full-canvas background: macOS 26 frames icons that have transparent
+# space, which the shared icon.svg has. Windows and Linux use icon.svg.
 # Uses rsvg-convert (librsvg) for SVG rendering — ImageMagick's native SVG
 # renderer silently drops gradients and filters. librsvg is the de-facto
 # standard for faithful SVG rasterization.
@@ -9,7 +11,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-SVG="icon.svg"
+SVG="icon-mac.svg"
 ICONSET="icon.iconset"
 OUT="icon.icns"
 

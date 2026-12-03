@@ -80,7 +80,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: app/package-lock.json
 
-      # macOS rasterises icon.svg with rsvg-convert; Windows and Linux use the
+      # macOS rasterises icon-mac.svg with rsvg-convert; Windows and Linux use the
       # @resvg/resvg-js devDependency and need nothing from the system.
       - name: Install librsvg
         if: runner.os == 'macOS'

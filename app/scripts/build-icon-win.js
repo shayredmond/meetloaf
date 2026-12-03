@@ -34,7 +34,7 @@ for (const [size, name] of PNGS) {
 
 // ICO container with PNG-compressed entries (supported since Windows Vista).
 // Layout: 6-byte ICONDIR, one 16-byte ICONDIRENTRY per image, then the data.
-const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256];
+const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
 const images = ICO_SIZES.map(render);
 const header = Buffer.alloc(6 + 16 * images.length);
 header.writeUInt16LE(0, 0);             // reserved

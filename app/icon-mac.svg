@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MeetLoaf macOS app icon: the same artwork as icon.svg, on a solid
+  background that fills the canvas. macOS 26 masks app icons to its own
+  squircle and puts icons with transparent space in a grey default frame,
+  so the macOS build (scripts/build-icon.sh) uses this file instead of
+  icon.svg. The mark is 720 wide (about 70% of the canvas) and centred,
+  which keeps it clear of the squircle's corners.
+  Keep the artwork in step with icon.svg when that changes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#1B2638"/>
+
+  <g transform="translate(152 229.73) scale(4.090909)">
+  <defs>
+    <!-- Lens: loaf heel, deep crust to golden crust -->
+    <linearGradient id="lens" x1="120" x2="176" y1="69" y2="69" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8742A"/>
+      <stop offset="1" stop-color="#E89B3C"/>
+    </linearGradient>
+    <!-- Body: crumb, warm cream lit from the lens side -->
+    <radialGradient id="crumb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse"
+                    gradientTransform="matrix(-150 0 0 -132 140 78)">
+      <stop offset=".1" stop-color="#FFF1CC"/>
+      <stop offset="1" stop-color="#F6CF86"/>
+    </radialGradient>
+    <!-- Crust band along the domed top -->
+    <linearGradient id="crust" x1="20" x2="120" y1="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B8641F"/>
+      <stop offset="1" stop-color="#DE8F35"/>
+    </linearGradient>
+    <!-- Light cast from the lens (Meet's blurred glow, toasted) -->
+    <linearGradient id="glow" x1="128" x2="70" y1="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset=".15" stop-color="#FFB85C" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#FFD58A" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" x="20" y="-30" width="200" height="200" filterUnits="userSpaceOnUse"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <!-- Body silhouette: a slice of loaf with a domed crown -->
+    <path id="bodyShape"
+          d="M0 62C0 26 28 4 64 4s64 20 64 50v64c0 11.046-8.954 20-20 20H20C8.954 138 0 129.046 0 118Z"/>
+    <clipPath id="bodyClip"><use href="#bodyShape"/></clipPath>
+  </defs>
+
+  <!-- Lens -->
+  <path fill="url(#lens)"
+        d="M102.015 81.88c-6.829-4.718-6.921-14.778-.179-19.62L157 22.643c7.94-5.701 19-.038 19 9.737v77.755c0 9.675-10.861 15.359-18.821 9.859Z"/>
+
+  <!-- Body -->
+  <use href="#bodyShape" fill="url(#crumb)"/>
+  <g clip-path="url(#bodyClip)">
+    <!-- Glow from lens -->
+    <path fill="url(#glow)" filter="url(#blur)" d="M65.9 72.2 175.9 9v124Z"/>
+    <!-- Crust on the crown -->
+    <path fill="url(#crust)"
+          d="M-6-6H140V60L128 57C125 33 100 17 64 17 27 17 3 37 0 68L-6 68Z"/>
+    <!-- A few soft crumb holes -->
+    <g fill="#E9B866" opacity=".55">
+      <ellipse cx="44" cy="52" rx="7" ry="5.5"/>
+      <ellipse cx="82" cy="40" rx="4.5" ry="3.5"/>
+      <ellipse cx="96" cy="96" rx="6" ry="4.5"/>
+      <ellipse cx="62" cy="86" rx="3.5" ry="3"/>
+    </g>
+  </g>
+
+  <!-- Butter pat (Meet's white dot) -->
+  <rect x="17" y="95" width="26" height="26" rx="8" fill="#FFFBEA" transform="rotate(-8 30 108)"/>
+  </g>
+</svg>
