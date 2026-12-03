@@ -207,7 +207,7 @@ Under the hood it writes `~/.config/meetloaf/config.json` (or `$XDG_CONFIG_HOME/
 
 **Share screen** presses Meet's own *Share screen* button while you're in a call, so the usual picker opens: MeetLoaf's own on Windows and X11, the system's screen-sharing dialog on Wayland and macOS. It's unbound by default; bind it globally to start presenting without hunting for the button, or run `meetloaf --shortcut=share` from a desk button or automation. Outside a call it does nothing.
 
-**Leave meeting** is bound to `⌘W` out of the box. It's local-only (not global) on purpose — a global `⌘W` would hijack window-close everywhere, so it only hangs up while MeetLoaf is focused. Clear or rebind it in Settings like any other shortcut.
+**Leave meeting** is bound to `⌘W` out of the box. It's local-only (not global) on purpose — a global `⌘W` would hijack window-close everywhere, so it only hangs up while MeetLoaf is focused. On the pre-join screen or the "You left the meeting" screen, where there's no call to hang up, it takes you back to the Meet home page instead. Clear or rebind it in Settings like any other shortcut.
 
 Hand-edits use [Electron's accelerator syntax](https://www.electronjs.org/docs/latest/api/accelerator). Each shortcut is `{ "accelerator": "…", "global": true|false }`; a bare string is treated as a global binding. Empty string = unbound. Restart the app after hand-editing.
 
