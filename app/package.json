@@ -54,6 +54,7 @@
         ],
         "NSCameraUsageDescription": "Google Meet needs your camera for video calls.",
         "NSMicrophoneUsageDescription": "Google Meet needs your microphone for audio calls.",
+        "NSAudioCaptureUsageDescription": "MeetLoaf shares your computer's sound when you present your screen in Google Meet.",
         "NSLocalNetworkUsageDescription": "MeetLoaf needs local network access to send meeting events to Home Assistant on your network."
       }
     },
@@ -121,6 +122,7 @@
     "files": [
       "main.js",
       "main-preload.js",
+      "passkey-preload.js",
       "main-inject.js",
       "wayland-share-inject.js",
       "config.json",
