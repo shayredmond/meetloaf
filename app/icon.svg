@@ -1,52 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  MeetLoaf primary mark — Crumb Camcorder (10A).
-  Locked to a 1024 grid for clean export. Squircle uses an iOS-style
-  superellipse path so corners read correctly at every dock size.
-  Palette: Meet green family + bread tones (see the brand sheet).
+  MeetLoaf app icon (2026 refresh): toast-slice camcorder, edge to edge on a
+  transparent canvas like the 2026 Meet icon. Same artwork as mark.svg,
+  scaled to the full 1024 width and centred vertically.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <g transform="translate(0 110.55) scale(5.818182)">
   <defs>
-    <radialGradient id="halo" cx="50%" cy="55%" r="65%">
-      <stop offset="0%"   stop-color="#26A69A" stop-opacity="0.6"/>
-      <stop offset="100%" stop-color="#00897B" stop-opacity="0"/>
+    <!-- Lens: loaf heel, deep crust to golden crust -->
+    <linearGradient id="lens" x1="120" x2="176" y1="69" y2="69" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8742A"/>
+      <stop offset="1" stop-color="#E89B3C"/>
+    </linearGradient>
+    <!-- Body: crumb, warm cream lit from the lens side -->
+    <radialGradient id="crumb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse"
+                    gradientTransform="matrix(-150 0 0 -132 140 78)">
+      <stop offset=".1" stop-color="#FFF1CC"/>
+      <stop offset="1" stop-color="#F6CF86"/>
     </radialGradient>
+    <!-- Crust band along the domed top -->
+    <linearGradient id="crust" x1="20" x2="120" y1="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B8641F"/>
+      <stop offset="1" stop-color="#DE8F35"/>
+    </linearGradient>
+    <!-- Light cast from the lens (Meet's blurred glow, toasted) -->
+    <linearGradient id="glow" x1="128" x2="70" y1="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset=".15" stop-color="#FFB85C" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#FFD58A" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" x="20" y="-30" width="200" height="200" filterUnits="userSpaceOnUse"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <!-- Body silhouette: a slice of loaf with a domed crown -->
+    <path id="bodyShape"
+          d="M0 62C0 26 28 4 64 4s64 20 64 50v64c0 11.046-8.954 20-20 20H20C8.954 138 0 129.046 0 118Z"/>
+    <clipPath id="bodyClip"><use href="#bodyShape"/></clipPath>
   </defs>
 
-  <!-- Full-canvas green. macOS Tahoe applies its own squircle/Liquid Glass
-       treatment to icons and wraps undersized content in a default frame;
-       filling the canvas to all four corners avoids that wrapping. -->
-  <g>
-    <rect width="1024" height="1024" fill="#00897B"/>
-    <rect width="1024" height="1024" fill="url(#halo)"/>
+  <!-- Lens -->
+  <path fill="url(#lens)"
+        d="M102.015 81.88c-6.829-4.718-6.921-14.778-.179-19.62L157 22.643c7.94-5.701 19-.038 19 9.737v77.755c0 9.675-10.861 15.359-18.821 9.859Z"/>
 
-    <!-- Camcorder body + lens, rendered as a bread cross-section.
-         Scale 1.3 + bbox-centered translate fills the icon at the same
-         visual weight as native dock icons (Slack, Finder, etc.). -->
-    <g transform="translate(96 288) scale(1.3)">
-      <!-- Outer crust body -->
-      <path fill="#C68642"
-            d="M 0 90 Q 0 0 90 0 L 410 0 Q 500 0 500 90 L 500 254 Q 500 344 410 344 L 90 344 Q 0 344 0 254 Z"/>
-      <!-- Subtle crust top highlight -->
-      <path fill="#D99B5A" opacity="0.6"
-            d="M 0 90 Q 0 0 90 0 L 410 0 Q 500 0 500 90 L 500 110 Q 500 22 410 22 L 90 22 Q 0 22 0 110 Z"/>
-      <!-- Inner crumb fill -->
-      <path fill="#F8E5BA"
-            d="M 36 110 Q 36 36 110 36 L 390 36 Q 464 36 464 110 L 464 234 Q 464 308 390 308 L 110 308 Q 36 308 36 234 Z"/>
-      <!-- Crumb holes — locked rhythmic positions -->
-      <circle cx="130" cy="130" r="22" fill="#E8C485"/>
-      <circle cx="250" cy="100" r="14" fill="#E8C485"/>
-      <circle cx="350" cy="160" r="20" fill="#E8C485"/>
-      <circle cx="180" cy="220" r="16" fill="#E8C485"/>
-      <circle cx="290" cy="240" r="22" fill="#E8C485"/>
-      <circle cx="400" cy="240" r="12" fill="#E8C485"/>
-      <!-- Lens (crust) -->
-      <path fill="#C68642"
-            d="M 500 110 L 620 50 Q 640 42 640 64 L 640 280 Q 640 302 620 294 L 500 234 Z"/>
-      <!-- Lens highlight -->
-      <path fill="#D99B5A"
-            d="M 520 130 L 600 90 L 600 130 L 520 170 Z"/>
+  <!-- Body -->
+  <use href="#bodyShape" fill="url(#crumb)"/>
+  <g clip-path="url(#bodyClip)">
+    <!-- Glow from lens -->
+    <path fill="url(#glow)" filter="url(#blur)" d="M65.9 72.2 175.9 9v124Z"/>
+    <!-- Crust on the crown -->
+    <path fill="url(#crust)"
+          d="M-6-6H140V60L128 57C125 33 100 17 64 17 27 17 3 37 0 68L-6 68Z"/>
+    <!-- A few soft crumb holes -->
+    <g fill="#E9B866" opacity=".55">
+      <ellipse cx="44" cy="52" rx="7" ry="5.5"/>
+      <ellipse cx="82" cy="40" rx="4.5" ry="3.5"/>
+      <ellipse cx="96" cy="96" rx="6" ry="4.5"/>
+      <ellipse cx="62" cy="86" rx="3.5" ry="3"/>
     </g>
   </g>
 
+  <!-- Butter pat (Meet's white dot) -->
+  <rect x="17" y="95" width="26" height="26" rx="8" fill="#FFFBEA" transform="rotate(-8 30 108)"/>
+  </g>
 </svg>
